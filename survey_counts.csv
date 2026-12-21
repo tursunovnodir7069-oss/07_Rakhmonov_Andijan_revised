@@ -1,0 +1,19 @@
+question,answer,n,total,source_in_paper
+main_mode,bus,153,209,Table 2
+main_mode,rapid_trunk_PT,50,209,Table 2
+main_mode,minibus,6,209,Table 2
+frequency,daily,173,209,Sect. 3.2
+frequency,two_to_three_times_a_week,29,209,Sect. 3.2
+frequency,less_often,7,209,Sect. 3.2 (remainder)
+waiting_time,5-10 min,30,209,Table 2
+waiting_time,15-20 min,89,209,Table 2
+waiting_time,20-30 min,67,209,Table 2
+waiting_time,>30 min,23,209,Table 2
+barrier,overcrowding_in_peak_hours,59,140,Sect. 3.3
+barrier,poor_ventilation_no_air_conditioning,30,140,Sect. 3.3
+barrier,unpunctual_services,25,140,Sect. 3.3
+barrier,fare,1,140,Sect. 3.3
+waiting_time_2018_share_percent,5-10 min,35,,Table 2 (published 2018 shares)
+waiting_time_2018_share_percent,15-20 min,36,,Table 2
+waiting_time_2018_share_percent,20-30 min,19,,Table 2
+waiting_time_2018_share_percent,>30 min,10,,Table 2

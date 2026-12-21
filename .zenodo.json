@@ -1,0 +1,38 @@
+{
+  "title": "Supplementary Material S1 - Survey-Based Interval-Censored Estimation of Waiting Times and Simulation of Headway Control and Fare Collection in Andijan, Uzbekistan",
+  "upload_type": "software",
+  "description": "Supplementary material (code and data) of the paper \"Survey-Based Interval-Censored Estimation of Waiting Times and Simulation of Headway Control and Fare Collection in Andijan, Uzbekistan\", submitted to the International Conference on Applied Innovations in IT (ICAIIT). Python scripts and aggregated survey data that reproduce all numbers of Sects. 3.2-3.5: Wilson intervals and chi-square tests, interval-censored lognormal fit of waiting times with bootstrap and boundary sensitivity, Monte Carlo waiting-time scenario, dwell-time model by fare system, and a stochastic bus-corridor simulation comparing no control, schedule-based holding and headway-based holding. Fixed random seed 2026. See README.txt in the archive for the contents and how to run the scripts (Python 3, numpy, scipy, pandas, statsmodels).",
+  "creators": [
+    {
+      "name": "Rakhmonov, Azimjon",
+      "affiliation": "Tashkent State Transport University"
+    },
+    {
+      "name": "Khakimov, Shavkat",
+      "affiliation": "Tashkent State Transport University"
+    },
+    {
+      "name": "Samatov, Rustam",
+      "affiliation": "Tashkent State Transport University"
+    },
+    {
+      "name": "Akhmedov, Marufjon",
+      "affiliation": "Joongbu University"
+    }
+  ],
+  "keywords": [
+    "public transport",
+    "paratransit",
+    "waiting time",
+    "interval-censored data",
+    "bus holding control",
+    "dwell time",
+    "Monte Carlo simulation",
+    "Uzbekistan"
+  ],
+  "license": "MIT",
+  "notes": "Code (*.py) is released under the MIT License; data files (*.csv, *.json) under Creative Commons Attribution 4.0 International (CC BY 4.0). See LICENSE.",
+  "version": "1.0",
+  "language": "eng",
+  "access_right": "open"
+}

@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this material, please cite the paper and this archived record."
+title: "Supplementary Material S1 - Survey-Based Interval-Censored Estimation of Waiting Times and Simulation of Headway Control and Fare Collection in Andijan, Uzbekistan"
+type: software
+version: "1.0"
+license: MIT
+authors:
+  - family-names: "Rakhmonov"
+    given-names: "Azimjon"
+    affiliation: "Tashkent State Transport University"
+  - family-names: "Khakimov"
+    given-names: "Shavkat"
+    affiliation: "Tashkent State Transport University"
+  - family-names: "Samatov"
+    given-names: "Rustam"
+    affiliation: "Tashkent State Transport University"
+  - family-names: "Akhmedov"
+    given-names: "Marufjon"
+    affiliation: "Joongbu University"
+keywords:
+  - "public transport"
+  - "paratransit"
+  - "waiting time"
+  - "interval-censored data"
+  - "bus holding control"
+  - "dwell time"
+  - "Monte Carlo simulation"
+  - "Uzbekistan"
