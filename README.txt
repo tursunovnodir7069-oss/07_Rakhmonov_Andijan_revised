@@ -37,6 +37,15 @@ Random seed: 2026 for all random draws (corridor replications use seeds 2026-205
 Run:  python3 p07_survey.py ; python3 p07_dwell.py ; python3 p07_final.py ; python3 p07_checks.py
       (p07_final.py takes a few minutes)
 
+Round-4 additions
+  p07_round4.py        Sect. 3.2: exact chi-square and Fisher-Freeman-Halton tests of the 2018 sample-size thresholds (31 / 82 and 37 / 88);
+                       Sect. 3.5: decomposition of the wait at 1.67 times the demand (49 / 36 / 36 / 25.6 min) and share of passengers
+                       left behind (45%, 4% at base demand); Sect. 4: sampling error of the headway CV
+  p07_results_round4.txt, p07_results_checks.txt   outputs of p07_round4.py and p07_checks.py
+                       (results with the 3-min holding limit: block "hold<=3min" of p07_results_checks.txt)
+The survey is dated 2021 following the thesis named above.
+Run:  python3 p07_round4.py
+
 Requirements: Python 3.10 or later and the packages in requirements.txt
 (tested with Python 3.13, numpy 2.5, scipy 1.18, pandas 3.0, statsmodels 0.15).
 Section, table and equation numbers refer to the revised version of the paper.

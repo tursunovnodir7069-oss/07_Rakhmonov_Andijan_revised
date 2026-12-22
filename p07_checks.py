@@ -25,17 +25,20 @@ for sc in(1,1.25):
         print(sc,nm,[(round(x.mean(),1),round(100*(x>50).mean(),2)) for x in(dwell(b,0,sc*u,sc*v,nd) for u,v in((4,2),(7,5),(10,8),(11,9)))])
 # --- corridor
 S=36;CTRL=(6,12,18,24,30);CAP=90
-def corridor(seed,strat,H=15.,dsd=3.,cv=.35,lam=.3,beta=.9,nt=42,maxhold=None,align=False):
+def corridor(seed,strat,H=15.,dsd=3.,cv=.35,lam=.3,beta=.9,nt=42,maxhold=None,align=False,rules=None,extra=None):
     # align=True uses the accounting rules of p07_holding.py: demand starts at 0, no trips beyond stop S, passengers
     # board only if present on arrival, waits are counted by boarding time, window 2.5-6 h
+    # rules: subset of {'start','board','count'} to switch these accounting rules one by one (default: all if align)
+    # extra: optional dict that receives the shares of passengers left behind and never served
+    rules={'start','board','count'} if align else set(rules or ()); a_start,a_board,a_count=('start' in rules,'board' in rules,'count' in rules)
     g=np.random.default_rng([2026,seed]); T=nt*H
     sl=np.sqrt(np.log(1+cv**2)); link=1.5*np.exp(sl*g.standard_normal((nt,S))-sl**2/2)
     disp=np.arange(nt)*H+np.clip(dsd*g.standard_normal(nt),-H/2+.1,H/2-.1); disp.sort()
     toc=g.uniform(2,5,(nt,S))/60; b=g.uniform(3.6,4.3,(nt,S))/60; al=g.uniform(1.4,2.7,(nt,S))/60
-    h0=0. if align else H; arr=[np.sort(g.uniform(-h0,T,g.poisson(lam*(T+h0)))) for _ in range(S)]; dst=[g.integers(s+1,S+1,len(arr[s])) if s<S-1 else np.full(len(arr[s]),S) for s in range(S)]
-    if align: arr[S-1]=arr[S-1][:0]; dst=[g.integers(s+1,S,len(arr[s])) if s<S-1 else np.zeros(0,int) for s in range(S)]
-    ptr=[0]*S; prev=np.full(S,-1e9); dep=np.full((nt,S),np.nan); run=1.5+.0
-    waits=[];holds=[];loads=np.zeros((nt,S)); W0,W1=150,360 if align else 510
+    h0=0. if a_start else H; arr=[np.sort(g.uniform(-h0,T,g.poisson(lam*(T+h0)))) for _ in range(S)]; dst=[g.integers(s+1,S+1,len(arr[s])) if s<S-1 else np.full(len(arr[s]),S) for s in range(S)]
+    if a_start: arr[S-1]=arr[S-1][:0]; dst=[g.integers(s+1,S,len(arr[s])) if s<S-1 else np.zeros(0,int) for s in range(S)]
+    left=[set() for _ in range(S)]; ptr=[0]*S; prev=np.full(S,-1e9); dep=np.full((nt,S),np.nan); run=1.5+.0
+    waits=[];holds=[];loads=np.zeros((nt,S)); W0,W1=150,360 if a_count else 510
     board_run=None; rt=[]; tt_link=1.5; 
     dw=(3.5+3.95*lam*H)/60; sched=lambda k,s:k*H+(s*(tt_link+dw))*1.10+dw
     for k in range(nt):
@@ -47,8 +50,8 @@ def corridor(seed,strat,H=15.,dsd=3.,cv=.35,lam=.3,beta=.9,nt=42,maxhold=None,al
             fin=t+toc[k,s]+al[k,s]*off
             while ptr[s]<len(A) and L<CAP:
                 tn=t+toc[k,s]+b[k,s]*bd
-                if A[ptr[s]]<=(t if align else max(tn,t+toc[k,s])): 
-                    if W0<=(t if align else A[ptr[s]])<W1: waits.append(max(0,t-A[ptr[s]]))
+                if A[ptr[s]]<=(t if a_board else max(tn,t+toc[k,s])): 
+                    if W0<=(t if a_count else A[ptr[s]])<W1: waits.append(max(0,t-A[ptr[s]]))
                     on[dst[s][ptr[s]]]+=1; ptr[s]+=1; bd+=1; L+=1
                 else: break
             fin=max(fin,t+toc[k,s]+b[k,s]*bd); h=0
@@ -57,15 +60,19 @@ def corridor(seed,strat,H=15.,dsd=3.,cv=.35,lam=.3,beta=.9,nt=42,maxhold=None,al
                 h=max(0,tgt-fin)
                 if maxhold: h=min(h,maxhold)
                 if W0<=fin<W1: holds.append((h*L,bd))
-                while not align and ptr[s]<len(A) and L<CAP and A[ptr[s]]<=fin+h:  # passengers arriving while the bus is held board at once
-                    if W0<=(t if align else A[ptr[s]])<W1: waits.append(max(0,t-A[ptr[s]]))
+                while not a_board and ptr[s]<len(A) and L<CAP and A[ptr[s]]<=fin+h:  # passengers arriving while the bus is held board at once
+                    if W0<=(t if a_count else A[ptr[s]])<W1: waits.append(max(0,t-A[ptr[s]]))
                     on[dst[s][ptr[s]]]+=1; ptr[s]+=1; L+=1
             t=fin+h; prev[s]=t; dep[k,s]=t; loads[k,s]=L
+            if L>=CAP: left[s].update(range(ptr[s],int(np.searchsorted(A,t,side='right'))))
         rt.append((disp[k],t-disp[k]))
     cvs=[];w5=[]
     for s in range(S):
         d=dep[:,s]; hh=np.diff(d); m=(d[1:]>W0)&(d[1:]<W1); q=hh[m]; cvs.append(q.std()/q.mean()); w5.append(q.mean()/2*(1+cvs[-1]**2))
     waits=np.array(waits); npax=len(waits)
+    if extra is not None:
+        inw=[np.flatnonzero((arr[s]>=150)&(arr[s]<510)) for s in range(S)]; nw=sum(map(len,inw))
+        extra['left']=sum(sum(1 for i in v if i in left[s]) for s,v in enumerate(inw))/nw; extra['unserved']=sum((v>=ptr[s]).sum() for s,v in enumerate(inw))/nw
     return np.mean(cvs),cvs[-1],waits.mean(),np.mean(w5),np.percentile(waits,95),sum(h for h,_ in holds)/npax,np.mean([x for a,x in rt if W0<a<W1])
 def table(**kw):
     R={}
