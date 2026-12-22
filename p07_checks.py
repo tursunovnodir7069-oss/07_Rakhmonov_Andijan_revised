@@ -25,14 +25,17 @@ for sc in(1,1.25):
         print(sc,nm,[(round(x.mean(),1),round(100*(x>50).mean(),2)) for x in(dwell(b,0,sc*u,sc*v,nd) for u,v in((4,2),(7,5),(10,8),(11,9)))])
 # --- corridor
 S=36;CTRL=(6,12,18,24,30);CAP=90
-def corridor(seed,strat,H=15.,dsd=3.,cv=.35,lam=.3,beta=.9,nt=42,maxhold=None):
+def corridor(seed,strat,H=15.,dsd=3.,cv=.35,lam=.3,beta=.9,nt=42,maxhold=None,align=False):
+    # align=True uses the accounting rules of p07_holding.py: demand starts at 0, no trips beyond stop S, passengers
+    # board only if present on arrival, waits are counted by boarding time, window 2.5-6 h
     g=np.random.default_rng([2026,seed]); T=nt*H
     sl=np.sqrt(np.log(1+cv**2)); link=1.5*np.exp(sl*g.standard_normal((nt,S))-sl**2/2)
     disp=np.arange(nt)*H+np.clip(dsd*g.standard_normal(nt),-H/2+.1,H/2-.1); disp.sort()
     toc=g.uniform(2,5,(nt,S))/60; b=g.uniform(3.6,4.3,(nt,S))/60; al=g.uniform(1.4,2.7,(nt,S))/60
-    arr=[np.sort(g.uniform(-H,T,g.poisson(lam*(T+H)))) for _ in range(S)]; dst=[g.integers(s+1,S+1,len(arr[s])) if s<S-1 else np.full(len(arr[s]),S) for s in range(S)]
+    h0=0. if align else H; arr=[np.sort(g.uniform(-h0,T,g.poisson(lam*(T+h0)))) for _ in range(S)]; dst=[g.integers(s+1,S+1,len(arr[s])) if s<S-1 else np.full(len(arr[s]),S) for s in range(S)]
+    if align: arr[S-1]=arr[S-1][:0]; dst=[g.integers(s+1,S,len(arr[s])) if s<S-1 else np.zeros(0,int) for s in range(S)]
     ptr=[0]*S; prev=np.full(S,-1e9); dep=np.full((nt,S),np.nan); run=1.5+.0
-    waits=[];holds=[];loads=np.zeros((nt,S)); W0,W1=150,150+360
+    waits=[];holds=[];loads=np.zeros((nt,S)); W0,W1=150,360 if align else 510
     board_run=None; rt=[]; tt_link=1.5; 
     dw=(3.5+3.95*lam*H)/60; sched=lambda k,s:k*H+(s*(tt_link+dw))*1.10+dw
     for k in range(nt):
@@ -44,8 +47,8 @@ def corridor(seed,strat,H=15.,dsd=3.,cv=.35,lam=.3,beta=.9,nt=42,maxhold=None):
             fin=t+toc[k,s]+al[k,s]*off
             while ptr[s]<len(A) and L<CAP:
                 tn=t+toc[k,s]+b[k,s]*bd
-                if A[ptr[s]]<=max(tn,t+toc[k,s]): 
-                    if W0<=A[ptr[s]]<W1: waits.append(max(0,t-A[ptr[s]]))
+                if A[ptr[s]]<=(t if align else max(tn,t+toc[k,s])): 
+                    if W0<=(t if align else A[ptr[s]])<W1: waits.append(max(0,t-A[ptr[s]]))
                     on[dst[s][ptr[s]]]+=1; ptr[s]+=1; bd+=1; L+=1
                 else: break
             fin=max(fin,t+toc[k,s]+b[k,s]*bd); h=0
@@ -54,8 +57,8 @@ def corridor(seed,strat,H=15.,dsd=3.,cv=.35,lam=.3,beta=.9,nt=42,maxhold=None):
                 h=max(0,tgt-fin)
                 if maxhold: h=min(h,maxhold)
                 if W0<=fin<W1: holds.append((h*L,bd))
-                while ptr[s]<len(A) and L<CAP and A[ptr[s]]<=fin+h:  # passengers arriving while the bus is held board at once
-                    if W0<=A[ptr[s]]<W1: waits.append(max(0,t-A[ptr[s]]))
+                while not align and ptr[s]<len(A) and L<CAP and A[ptr[s]]<=fin+h:  # passengers arriving while the bus is held board at once
+                    if W0<=(t if align else A[ptr[s]])<W1: waits.append(max(0,t-A[ptr[s]]))
                     on[dst[s][ptr[s]]]+=1; ptr[s]+=1; L+=1
             t=fin+h; prev[s]=t; dep[k,s]=t; loads[k,s]=L
         rt.append((disp[k],t-disp[k]))
@@ -73,7 +76,7 @@ def table(**kw):
     return R
 if __name__=='__main__':
     print('\ncols cv_mean cv_last wait eq5 p95 hold/pax run')
-    for lab,kw in(('base',{}),('dsd5',dict(dsd=5)),('cv.25',dict(cv=.25)),('demand1.67',dict(lam=.5)),('hold<=3min',dict(maxhold=3.))): print(lab);table(**kw)
+    for lab,kw in(('base',{}),('dsd5',dict(dsd=5)),('cv.25',dict(cv=.25)),('demand1.67',dict(lam=.5)),('hold<=3min',dict(maxhold=3.)),('base, aligned',dict(align=True)),('demand1.67, aligned',dict(lam=.5,align=True))): print(lab);table(**kw)
     # scenario with the headway CV measured in other cities (Chicago 0.4-0.8, median 0.59)
     g=np.random.default_rng(2026); k=1_000_000; a=g.uniform(.3,.5,k); q=g.uniform(0,.2,k)
     for nm,b in(('U(0.4,0.8)',g.uniform(.4,.8,k)),('U(0.7,1.0)',g.uniform(.7,1,k))):

@@ -44,8 +44,10 @@ Contents and what each file reproduces
                       No field measurements have been made yet.
 Rules in which the two corridor codes differ: p07_holding.py lets a bus overtake another one and passengers who arrive while
 a bus is held wait for the next bus; p07_checks.py forbids overtaking and lets these passengers board at once.
-The evaluation window is 2.5-6 h in p07_holding.py and 2.5-8.5 h in p07_checks.py. With spare capacity the results are close;
-at 1.67 times the demand the uncontrolled mean wait is 26.6 and 49 min, because the queues grow with the simulated period.
+p07_holding.py also starts the demand at t = 0, excludes trips beyond the last stop, boards only passengers present when the
+bus arrives, and counts waits by boarding time in 2.5-6 h; p07_checks.py counts them by passenger arrival in 2.5-8.5 h.
+With spare capacity this hardly matters. At 1.67 times the demand the uncontrolled mean wait is 26.6 min in p07_holding.py,
+49 min in p07_checks.py, and 25.6 min in p07_checks.py with the same accounting rules (align=True).
 Random seed: 2026 for all random draws (corridor replications use seeds 2026-2055; timetable runs 90000-90019).
 Run:  python3 p07_survey.py ; python3 p07_dwell.py ; python3 p07_final.py ; python3 p07_checks.py
       (p07_final.py takes a few minutes)
