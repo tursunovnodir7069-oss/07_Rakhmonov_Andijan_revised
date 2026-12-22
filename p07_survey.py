@@ -9,7 +9,7 @@ import csv, os
 _rows = list(csv.DictReader(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "survey_counts.csv"))))
 _cls = ["5-10 min", "15-20 min", "20-30 min", ">30 min"]
 counts = np.array([int(next(r["n"] for r in _rows if r["question"] == "waiting_time" and r["answer"] == c)) for c in _cls])
-n = counts.sum()                              # 209 respondents (2025)
+n = counts.sum()                              # 209 respondents of the present survey
 p2018 = np.array([float(next(r["n"] for r in _rows if r["question"] == "waiting_time_2018_share_percent" and r["answer"] == c)) for c in _cls]) / 100.0
 
 def wilson(k, n, z=1.96):
@@ -70,13 +70,13 @@ def boot(cnt, B=2000, **kw):
 
 c18 = 100*p2018   # shares as pseudo-counts (scale does not affect point estimate)
 base = fit(counts); base18 = fit(c18)
-print("base 2025 mu sigma median mean:", np.round(base,3), " CI", np.round(boot(counts),2))
+print("base present mu sigma median mean:", np.round(base,3), " CI", np.round(boot(counts),2))
 print("base 2018:", np.round(base18,3))
 variants = {"gap10": dict(gap=10.0), "gap15": dict(gap=15.0),
             "trunc5_wrong(no norm)": dict(left=5.0), "trunc5_correct": dict(left=5.0, trunc=5.0)}
 for k, kw in variants.items():
     f25 = fit(counts, **kw); f18 = fit(c18, **kw)
-    print(f"{k:24s} 2025 mean {f25[3]:.2f} (mu {f25[0]:.3f}, s {f25[1]:.3f})  2018 mean {f18[3]:.2f}  diff {f25[3]-f18[3]:.2f}")
+    print(f"{k:24s} present mean {f25[3]:.2f} (mu {f25[0]:.3f}, s {f25[1]:.3f})  2018 mean {f18[3]:.2f}  diff {f25[3]-f18[3]:.2f}")
 mids = np.array([7.5, 17.5, 25, 37.5])   # class midpoints; the open class >30 min is represented by 37.5 min
 mid = (mids*counts).sum()/n; mid18 = (mids*p2018).sum()
 print("midpoint means", round(mid,2), round(mid18,2))
